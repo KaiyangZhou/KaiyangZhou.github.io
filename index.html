@@ -156,6 +156,44 @@
                 for full publications.
             </p>
 
+            <div class="highlights" role="region" aria-labelledby="research-highlights-title">
+                <h3 id="research-highlights-title" class="highlights-title">Recent Highlights</h3>
+                <div class="highlights-row">
+                    <button type="button" class="highlights-arrow highlights-prev" aria-label="Previous highlights">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                    </button>
+                    <div class="highlights-track" tabindex="0" aria-label="Research highlight cards">
+                        <a class="highlight-card" href="https://videoodyssey-project.github.io/" target="_blank">
+                            <span class="highlight-year">2026</span>
+                            <span class="highlight-name">VideoOdyssey</span>
+                            <span class="highlight-summary">An ultra-long-context video understanding benchmark.</span>
+                        </a>
+                        <a class="highlight-card" href="https://jiaerxia.github.io/Streamo/" target="_blank">
+                            <span class="highlight-year">2026</span>
+                            <span class="highlight-name">Streamo</span>
+                            <span class="highlight-summary">Instruction tuning for streaming video understanding.</span>
+                        </a>
+                        <a class="highlight-card" href="https://github.com/maifoundations/Visionary-R1" target="_blank">
+                            <span class="highlight-year">2026</span>
+                            <span class="highlight-name">Visionary-R1</span>
+                            <span class="highlight-summary">Teaching vision-language models to reason with RL.</span>
+                        </a>
+                        <a class="highlight-card" href="https://github.com/maifoundations/QZO" target="_blank">
+                            <span class="highlight-year">2026</span>
+                            <span class="highlight-name">QZO</span>
+                            <span class="highlight-summary">Zeroth-order optimization for fine-tuning quantized neural networks.</span>
+                        </a>
+                    </div>
+                    <button type="button" class="highlights-arrow highlights-next" aria-label="Next highlights">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
             <ul class="publications-list">
                 <li class="pub-year-label">2026</li>
                 <li>
@@ -640,7 +678,7 @@
 
 
     <footer class="footer">
-        <p>Last update: Oct 2026</p>
+        <p>Last update: Nov 2026</p>
     </footer>
 
     <!-- Back to Top Button -->
@@ -692,6 +730,120 @@
 
             btn.addEventListener('click', function() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        })();
+
+        // Research highlights: swipe, drag, and arrow through project cards
+        (function () {
+            var root = document.querySelector('.highlights');
+            if (!root) return;
+
+            var track = root.querySelector('.highlights-track');
+            var prev = root.querySelector('.highlights-prev');
+            var next = root.querySelector('.highlights-next');
+            if (!track || !prev || !next) return;
+
+            var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var dragging = false;
+            var moved = false;
+            var suppressClick = false;
+            var startX = 0;
+            var startScroll = 0;
+
+            function stepSize() {
+                var card = track.querySelector('.highlight-card');
+                if (!card) return track.clientWidth;
+                var styles = window.getComputedStyle(track);
+                var gap = parseFloat(styles.columnGap || styles.gap) || 0;
+                return card.getBoundingClientRect().width + gap;
+            }
+
+            function scrollByCard(direction) {
+                track.scrollBy({
+                    left: direction * stepSize(),
+                    behavior: reduceMotion ? 'auto' : 'smooth'
+                });
+            }
+
+            function updateControls() {
+                var max = track.scrollWidth - track.clientWidth;
+                prev.disabled = track.scrollLeft <= 2;
+                next.disabled = track.scrollLeft >= max - 2;
+            }
+
+            prev.addEventListener('click', function () { scrollByCard(-1); });
+            next.addEventListener('click', function () { scrollByCard(1); });
+            track.addEventListener('scroll', updateControls, { passive: true });
+            window.addEventListener('resize', updateControls);
+            updateControls();
+
+            var pointerId = null;
+
+            track.addEventListener('pointerdown', function (event) {
+                if (event.pointerType === 'touch' || event.button !== 0) return;
+                dragging = true;
+                moved = false;
+                pointerId = event.pointerId;
+                startX = event.clientX;
+                startScroll = track.scrollLeft;
+            });
+
+            function onPointerMove(event) {
+                if (!dragging || event.pointerId !== pointerId) return;
+                var dx = event.clientX - startX;
+                if (Math.abs(dx) <= 6) return;
+                if (!moved) {
+                    moved = true;
+                    track.classList.add('is-dragging');
+                }
+                track.scrollLeft = startScroll - dx;
+            }
+
+            function finishDrag(event) {
+                if (!dragging || event.pointerId !== pointerId) return;
+                var wasDrag = moved;
+                dragging = false;
+                moved = false;
+                pointerId = null;
+                track.classList.remove('is-dragging');
+                if (!wasDrag) return;
+
+                suppressClick = true;
+                window.setTimeout(function () { suppressClick = false; }, 0);
+
+                var step = stepSize();
+                var index = Math.round(track.scrollLeft / step);
+                var max = Math.max(0, track.scrollWidth - track.clientWidth);
+                track.scrollTo({
+                    left: Math.max(0, Math.min(max, index * step)),
+                    behavior: reduceMotion ? 'auto' : 'smooth'
+                });
+            }
+
+            window.addEventListener('pointermove', onPointerMove);
+            window.addEventListener('pointerup', finishDrag);
+            window.addEventListener('pointercancel', function (event) {
+                if (!dragging || event.pointerId !== pointerId) return;
+                dragging = false;
+                moved = false;
+                pointerId = null;
+                track.classList.remove('is-dragging');
+            });
+
+            track.addEventListener('click', function (event) {
+                if (!suppressClick) return;
+                event.preventDefault();
+                event.stopPropagation();
+            }, true);
+
+            track.addEventListener('keydown', function (event) {
+                if (event.key === 'ArrowRight') {
+                    event.preventDefault();
+                    scrollByCard(1);
+                } else if (event.key === 'ArrowLeft') {
+                    event.preventDefault();
+                    scrollByCard(-1);
+                }
             });
         })();
 

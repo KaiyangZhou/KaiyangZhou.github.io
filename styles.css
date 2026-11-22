@@ -376,6 +376,169 @@ h3 {
     text-decoration: underline;
 }
 
+/* Research highlights */
+.highlights {
+    margin: 0.15rem 0 1.6rem;
+}
+
+.highlights-title {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin: 0.35rem 0 0.6rem;
+}
+
+.highlights-row {
+    position: relative;
+}
+
+.highlights-track {
+    display: flex;
+    gap: 0.6rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    padding: 0.15rem 0.05rem 0.35rem;
+    cursor: grab;
+}
+
+.highlights-track::-webkit-scrollbar {
+    display: none;
+}
+
+.highlights-track.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+    user-select: none;
+}
+
+.highlights-track:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 8px;
+}
+
+.highlight-card {
+    flex: 0 0 calc((100% - 1.2rem) / 3);
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.65rem 0.95rem 0.7rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.highlight-card:hover,
+.highlight-card:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+}
+
+.highlight-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.highlight-year {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    color: var(--accent);
+}
+
+.highlight-name {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text-primary);
+}
+
+.highlight-card:hover .highlight-name,
+.highlight-card:focus-visible .highlight-name {
+    color: var(--accent);
+}
+
+.highlight-summary {
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    line-height: 1.35;
+}
+
+.highlights-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: var(--accent);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(61, 53, 41, 0.08);
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.highlights-arrow svg {
+    width: 14px;
+    height: 14px;
+}
+
+.highlights-prev {
+    left: -16px;
+}
+
+.highlights-next {
+    right: -16px;
+}
+
+.highlights-arrow:hover,
+.highlights-arrow:focus-visible {
+    color: var(--bg-card);
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.highlights-arrow:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.highlights-arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+    color: var(--text-muted);
+    background: var(--bg-card);
+    border-color: var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .highlights-track {
+        scroll-behavior: auto;
+    }
+
+    .highlight-card,
+    .highlights-arrow {
+        transition: none;
+    }
+}
+
 /* Publications Section */
 .publications-list {
     list-style: none;
@@ -645,6 +808,20 @@ h3 {
     .course {
         grid-template-columns: 1fr;
         gap: 0.25rem;
+    }
+
+    .highlights-prev {
+        left: -6px;
+    }
+
+    .highlights-next {
+        right: -6px;
+    }
+}
+
+@media (max-width: 640px) {
+    .highlight-card {
+        flex-basis: 100%;
     }
 }
 
